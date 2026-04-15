@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DFIR-Hub | Advanced Digital Forensics Interface</title>
+    <meta name="description" content="Digital Forensics & Incident Response Toolkit Dashboard">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- Secure Lock Screen -->
+    <div id="lock-screen" class="lock-overlay">
+        <div class="lock-box glass-panel">
+            <i class="fa-solid fa-shield-halved" style="font-size: 50px; color: var(--accent-blue); margin-bottom: 20px; filter: drop-shadow(0 0 10px var(--accent-blue));"></i>
+            <h2>DFIR-Hub Secured</h2>
+            <p style="color: var(--text-muted); font-size: 14px; margin-top: 5px;">Encrypted Investigation Workspace</p>
+            <div class="form-group" style="margin-top: 30px; text-align: left;">
+                <input type="password" id="auth-code" class="cyber-input" placeholder="Enter Passcode (admin)">
+            </div>
+            <button id="unlock-btn" class="btn-primary btn-large">Initialize Session</button>
+            <p id="auth-error" style="color: var(--accent-red); margin-top: 15px; font-size: 13px; display: none;"><i class="fa-solid fa-circle-xmark"></i> Invalid credentials.</p>
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="settings-modal" class="modal-overlay hidden">
+        <div class="modal-box glass-panel">
+            <div class="modal-header">
+                <h2><i class="fa-solid fa-gear"></i> System Settings</h2>
+                <i class="fa-solid fa-xmark close-modal" id="close-settings" style="cursor: pointer; font-size: 20px;"></i>
+            </div>
+            <div class="modal-body">
+                <div class="setting-item" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                    <label>Auto-Generate Evidence Hashes</label>
+                    <input type="checkbox" checked style="width: auto;">
+                </div>
+                <div class="setting-item" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px;">
+                    <label>Strict Investigator Auditing</label>
+                    <input type="checkbox" checked style="width: auto;">
+                </div>
+                
+                <div class="setting-item danger-zone" style="border: 1px solid rgba(255,51,102,0.3); padding: 15px; border-radius: 8px; background: rgba(255,51,102,0.05);">
+                    <h4 style="color: var(--accent-red); margin-bottom: 5px;"><i class="fa-solid fa-triangle-exclamation"></i> Danger Zone</h4>
+                    <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 15px; line-height: 1.4;">Permanently wipe all Chain of Custody records and dashboard metrics from the local database.</p>
+                    <button id="purge-db-btn" class="btn-primary" style="background: transparent; border-color: var(--accent-red); color: var(--accent-red); width: 100%;">Purge Local Database</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <nav class="sidebar">
+            <div class="sidebar-header">
+                <i class="fa-solid fa-shield-halved logo-icon"></i>
+                <h2>DFIR<span class="highlight">-Hub</span></h2>
+            </div>
+            
+            <ul class="nav-links">
+                <li class="active" data-target="dashboard">
+                    <i class="fa-solid fa-chart-pie"></i>
+                    <span>Dashboard Overview</span>
+                </li>
+                <li data-target="chain-of-custody">
+                    <i class="fa-solid fa-link"></i>
+                    <span>Chain of Custody</span>
+                </li>
+                <li data-target="acquisition">
+                    <i class="fa-solid fa-hard-drive"></i>
+                    <span>Acquisition (FTK)</span>
+                </li>
+                <li data-target="memory-forensics">
+                    <i class="fa-solid fa-memory"></i>
+                    <span>Memory Analysis</span>
+                </li>
+                <li data-target="disk-forensics">
+                    <i class="fa-solid fa-folder-tree"></i>
+                    <span>Disk Forensics</span>
+                </li>
+            </ul>
+
+            <div class="system-status">
+                <p>System Status: <span class="status-indicator online">Online</span></p>
+                <p>Integrity: <span class="status-indicator secure">Verified</span></p>
+            </div>
+        </nav>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <header class="top-bar">
+                <div class="search-bar">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" id="global-search" placeholder="Search evidence hashes, cases, or IPs...">
+                </div>
+                <div class="user-profile">
+                    <div class="avatar" id="avatar-toggle">Investigator <i class="fa-solid fa-chevron-down" style="margin-left: 5px; font-size: 10px;"></i></div>
+                    <div class="dropdown-menu" id="profile-dropdown">
+                        <div class="dropdown-item" id="export-data-btn">
+                            <i class="fa-solid fa-download"></i> Export CoC Ledger
+                        </div>
+                        <div class="dropdown-item" id="open-settings-btn">
+                            <i class="fa-solid fa-gear"></i> Settings
+                        </div>
+                        <div class="dropdown-item danger" id="logout-btn">
+                            <i class="fa-solid fa-lock"></i> Secure Logout
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <div class="content-wrapper">
+                
+                <!-- Dashboard Section -->
+                <section id="dashboard" class="view-section active">
+                    <div class="header-title">
+                        <h1>Operations Overview</h1>
+                        <p>Real-time metrics of active investigations and forensic processes.</p>
+                    </div>
+
+                    <div class="metrics-grid">
+                        <div class="metric-card">
+                            <i class="fa-solid fa-briefcase"></i>
+                            <div class="metric-info">
+                                <h3>Active Cases</h3>
+                                <h1 id="metric-cases">3</h1>
+                            </div>
+                        </div>
+                        <div class="metric-card">
+                            <i class="fa-solid fa-database"></i>
+                            <div class="metric-info">
+                                <h3>Evidence Logged</h3>
+                                <h1 id="metric-evidence">12</h1>
+                            </div>
+                        </div>
+                        <div class="metric-card">
+                            <i class="fa-solid fa-microchip"></i>
+                            <div class="metric-info">
+                                <h3>Images Acquired</h3>
+                                <h1 id="metric-images">4</h1>
+                            </div>
+                        </div>
+                        <div class="metric-card alert">
+                            <i class="fa-solid fa-triangle-exclamation"></i>
+                            <div class="metric-info">
+                                <h3>Malware Artifacts</h3>
+                                <h1 id="metric-malware">7</h1>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="recent-activity glass-panel">
+                        <h3>Recent Action Log</h3>
+                        <ul class="activity-list" id="activity-log">
+                            <!-- Populated by JS -->
+                        </ul>
+                    </div>
+                </section>
+
+                <!-- Chain of Custody Section -->
+                <section id="chain-of-custody" class="view-section hidden">
+                    <div class="header-title">
+                        <h1>Chain of Custody Ledger</h1>
+                        <p>Log and track digital evidence strictly tracking possession and hashes.</p>
+                    </div>
+
+                    <div class="two-col-layout">
+                        <div class="glass-panel form-panel">
+                            <h3>Log New Evidence</h3>
+                            <form id="evidence-form">
+                                <div class="form-group">
+                                    <label>Case ID</label>
+                                    <input type="text" id="ev-case-id" required placeholder="e.g. CASE-1024 or Project Alpha">
+                                </div>
+                                <div class="form-group">
+                                    <label>Evidence Description</label>
+                                    <input type="text" id="ev-desc" required placeholder="e.g. 500GB Western Digital HDD">
+                                </div>
+                                <div class="form-group">
+                                    <label>Extracted By / Custodian</label>
+                                    <input type="text" id="ev-custodian" required placeholder="Investigator Name">
+                                </div>
+                                <button type="submit" class="btn-primary">Generate Hash & Log</button>
+                            </form>
+                        </div>
+                        
+                        <div class="glass-panel table-panel">
+                            <h3>Evidence Ledger</h3>
+                            <div class="table-responsive">
+                                <table id="evidence-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Case ID</th>
+                                            <th>Item</th>
+                                            <th>MD5 Hash</th>
+                                            <th>Custodian</th>
+                                            <th>Timestamp</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <!-- Populated by JS -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Acquisition Section -->
+                <section id="acquisition" class="view-section hidden">
+                    <div class="header-title">
+                        <h1>Disk Imager (Acquisition)</h1>
+                        <p>Simulate bit-by-bit physical and logical acquisition similar to FTK Imager.</p>
+                    </div>
+
+                    <div class="glass-panel center-panel">
+                        <div class="imager-ui">
+                            <h3>Select Source Drive</h3>
+                            <select id="drive-select" class="cyber-input">
+                                <option value="PhysicalDrive0">\\.\PhysicalDrive0 (500GB NVMe M.2)</option>
+                                <option value="PhysicalDrive1">\\.\PhysicalDrive1 (2TB HDD)</option>
+                                <option value="USB_DRIVE">E:\ USB Flash Drive (16GB)</option>
+                            </select>
+
+                            <div class="acquisition-options">
+                                <label><input type="radio" name="imageType" value="E01" checked> EnCase Image (.E01)</label>
+                                <label><input type="radio" name="imageType" value="DD"> Raw Image (.dd)</label>
+                            </div>
+
+                            <button id="start-imaging-btn" class="btn-primary btn-large">
+                                <i class="fa-solid fa-play"></i> Start Acquisition Image
+                            </button>
+
+                            <div class="progress-container hidden" id="imaging-progress-container">
+                                <p id="imaging-status-text">Acquiring Image... 0%</p>
+                                <div class="progress-bar-bg">
+                                    <div class="progress-bar-fill" id="imaging-bar"></div>
+                                </div>
+                                <div class="hash-results hidden" id="hash-results">
+                                    <p class="success-text"><i class="fa-solid fa-check-circle"></i> Acquisition Complete</p>
+                                    <p><strong>Verified MD5:</strong> <span id="img-md5" class="mono-text"></span></p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Memory Forensics Section -->
+                <section id="memory-forensics" class="view-section hidden">
+                    <div class="header-title">
+                        <h1>Memory Analysis Engine</h1>
+                        <p>Simulate Volatility memory parsing plugins and artifact extraction.</p>
+                    </div>
+
+                    <div class="layout-sidebar-main">
+                        <div class="glass-panel plugin-sidebar">
+                            <h3>Volatility Plugins</h3>
+                            <ul class="plugin-list" id="plugin-list">
+                                <li data-plugin="pslist" class="active">pslist (Processes)</li>
+                                <li data-plugin="netscan">netscan (Connections)</li>
+                                <li data-plugin="malfind">malfind (Injected Code)</li>
+                            </ul>
+                            <button id="run-plugin-btn" class="btn-primary" style="margin-top: 15px; width: 100%;">Execute Plugin</button>
+                        </div>
+                        
+                        <div class="glass-panel terminal-main">
+                            <div class="terminal-header">
+                                <span>vol.py -f memdump.vmem --profile=Win10x64_18362</span>
+                            </div>
+                            <div class="terminal-body" id="volatility-output">
+                                <div class="terminal-line typing">Awaiting plugin execution...</div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Disk Forensics Section -->
+                <section id="disk-forensics" class="view-section hidden">
+                    <div class="header-title">
+                        <h1>File System Forensics</h1>
+                        <p>Analyze simulated disk structures, recover deleted files, and view metadata (Autopsy Style).</p>
+                    </div>
+
+                    <div class="layout-sidebar-main">
+                        <div class="glass-panel file-tree">
+                            <h3>Disk Structure (Simulated)</h3>
+                            <ul class="tree">
+                                <li><i class="fa-solid fa-hard-drive"></i> Image_E01
+                                    <ul>
+                                        <li><i class="fa-solid fa-folder"></i> Windows
+                                            <ul>
+                                                <li><i class="fa-solid fa-folder"></i> System32</li>
+                                            </ul>
+                                        </li>
+                                        <li><i class="fa-solid fa-folder"></i> Users
+                                            <ul>
+                                                <li><i class="fa-solid fa-folder"></i> TargetUser
+                                                    <ul>
+                                                        <li class="file-item" data-file="secret_credentials.txt"><i class="fa-solid fa-file-lines"></i> secret_credentials.txt</li>
+                                                        <li class="file-item deleted" data-file="deleted_payload.exe"><i class="fa-solid fa-ghost"></i> deleted_payload.exe (Recoverable)</li>
+                                                    </ul>
+                                                </li>
+                                            </ul>
+                                        </li>
+                                    </ul>
+                                </li>
+                            </ul>
+                        </div>
+                        
+                        <div class="glass-panel file-viewer">
+                            <h3>File Inspector</h3>
+                            <div id="inspector-content" class="inspector-blank">
+                                <i class="fa-solid fa-file-circle-question fa-3x" style="color:var(--text-muted); margin-bottom: 10px;"></i>
+                                <p>Select a file to inspect hex, metadata, and contents.</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- Core Logic -->
+    <script src="js/modules/chainOfCustody.js"></script>
+    <script src="js/modules/acquisition.js"></script>
+    <script src="js/modules/memoryForensics.js"></script>
+    <script src="js/modules/diskForensics.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>

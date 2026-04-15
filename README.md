@@ -1,79 +1,80 @@
 # 🔍 Digital Forensics Toolkit
 
-A professional-grade Digital Forensics web platform integrating disk analysis, memory forensics, and rigorous chain-of-custody tracking.
+A professional-grade Digital Forensics web platform built for cybersecurity students and investigators. This toolkit brings together the most critical stages of a real-world forensic investigation into one clean, interactive dashboard — from evidence acquisition all the way to final reporting.
 
+---
 
-## 📖 Overview
-The **Digital Forensics Toolkit** is a comprehensive, centralized platform designed for cybersecurity professionals and forensic investigators. It streamlines the complex workflows associated with digital evidence acquisition, analysis, and reporting while maintaining strict adherence to legal and procedural standards.
+## 📖 About the Project
 
-## ✨ Features
-- **💾 Disk Forensics**: Interface and modules for handling disk images, leveraging methodologies from tools like Autopsy and The Sleuth Kit.
-- **🧠 Memory Forensics**: Automated memory dump analysis utilizing Python-backed Volatility scripting.
-- **📥 Evidence Acquisition**: Secure and verified acquisition workflows mirroring industry standards (e.g., FTK Imager).
-- **🔗 Chain of Custody**: Cryptographically secure logging to ensure evidence integrity from seizure to courtroom presentation.
-- **#️⃣ Automated Hashing**: Python scripts for rapid SHA-256/MD5 hashing to easily verify data hasn't been tampered with.
+Digital forensics is the process of collecting, preserving, analyzing, and presenting digital evidence in a legally acceptable manner. This toolkit was built to simulate and demonstrate that entire workflow.
 
-## 🛠️ Technology Stack
-- **Frontend**: HTML5, CSS3, Vanilla JavaScript (Modular ES6 architecture)
-- **Backend & Automation Scripts**: Python 3.x
-- **Key Modules**: `evidence_hasher.py`, `volatility_automate.py`
+The project is built as a browser-based dashboard that covers four core pillars of digital forensics:
 
-## 📂 Project Structure
-```text
-📦 digital-forensics-toolkit
-├── 📄 index.html             # Main Dashboard UI
-├── 📁 css
-│   └── 📄 style.css          # Professional dashboard styling
-├── 📁 js
-│   ├── 📄 app.js             # Main application logic
-│   └── 📁 modules            # Specialized forensic modules
-│       ├── 📄 acquisition.js
-│       ├── 📄 chainOfCustody.js
-│       ├── 📄 diskForensics.js
-│       └── 📄 memoryForensics.js
-└── 📁 scripts                # Python automation scripts
-    ├── 📄 evidence_hasher.py
-    └── 📄 volatility_automate.py
-```
+1. **Evidence Acquisition** — Gathering raw data from a digital source correctly and securely.
+2. **Disk Forensics** — Examining file systems, partitions, and deleted files on storage media.
+3. **Memory Forensics** — Analyzing live system RAM to uncover running processes, network connections, and hidden artifacts.
+4. **Chain of Custody** — Maintaining a tamper-proof log of who accessed the evidence, when, and what was done with it.
 
-## 🚀 Getting Started
+---
 
-### Prerequisites
-- A modern web browser (Edge, Chrome, Firefox, etc.)
-- Python 3.8+ (for executing the background automation scripts)
+## ✨ Key Features
 
-### Installation
-1. Clone the repository:
-   ```bash
-   git clone https://github.com/Pushti-vyas154/digital-forensics-toolkit.git
-   ```
-2. Navigate to the project directory:
-   ```bash
-   cd digital-forensics-toolkit
-   ```
-3. Open `index.html` in your browser to view and interact with the dashboard.
+### 💾 Disk Forensics
+Disk forensics involves examining a storage device (like a hard drive or USB) to find evidence of activity. This module allows investigators to:
+- Simulate scanning disk images for file artifacts
+- Detect deleted or hidden files
+- Analyze file system metadata (file names, timestamps, ownership)
 
-### Running Python Automations
-To verify evidence integrity using the hasher:
-```bash
-python scripts/evidence_hasher.py 
-```
-*(You may need to provide specific flags like `--file` depending on how you configured the script)*
+This mirrors how professional tools like **Autopsy** and **The Sleuth Kit** approach disk examination.
 
-To run automated memory analysis:
-```bash
-python scripts/volatility_automate.py 
-```
+### 🧠 Memory Forensics
+When a computer is running, sensitive data lives in its RAM — things like passwords, running programs, and network connections that disappear once the machine is switched off. This module:
+- Simulates capturing and analyzing a memory dump
+- Identifies running processes and open network connections
+- Detects suspicious or malicious artifacts hiding in memory
 
-## 🛡️ Best Practices & Compliance
-This toolkit was built with strict adherence to standard digital forensics principles:
-- **Read-Only**: Never modify the original evidence. Always work on copies.
-- **Integrity**: Always compute and compare cryptographic hashes prior to and after acquisition.
-- **Accountability**: Document every action meticulously in the Chain of Custody module.
+This approach is inspired by the industry-standard **Volatility Framework**.
 
-## 👨‍💻 Author
-**Pushti Vyas** 
+### 📥 Evidence Acquisition
+Before any analysis can begin, evidence must be collected in a forensically sound way — meaning without altering the original data. This module demonstrates:
+- The concept of write-blocking (preventing accidental modification)
+- Creating verified, bit-for-bit copies of digital media
+- Following proper acquisition protocols as used by tools like **FTK Imager**
+
+### 🔗 Chain of Custody
+Chain of Custody is the legal backbone of any forensic investigation. Every piece of evidence must be tracked at every step to be admissible in court. This module:
+- Logs every action taken on the evidence automatically
+- Records timestamps, investigator details, and action descriptions
+- Produces a clean, auditable custody trail from seizure to analysis
+
+### #️⃣ Evidence Hashing (Python)
+A Python script runs in the background to compute **SHA-256 and MD5 cryptographic hashes** of evidence files. This ensures data integrity — if even one byte of the evidence changes, the hash will be completely different, immediately flagging tampering.
+
+---
+
+## 🛠️ Technologies Used
+
+| Technology | Purpose |
+|---|---|
+| **HTML5** | Dashboard structure and layout |
+| **CSS3** | Professional, dark-mode forensic UI styling |
+| **JavaScript (ES6 Modules)** | Core logic for each forensic module |
+| **Python 3** | Automation scripts for hashing and Volatility |
+
+---
+
+## 🛡️ Forensic Principles Followed
+
+This project was built around the core principles that real-world digital forensics demands:
+
+- **Integrity First** — Original evidence is never modified. Hashes are verified before and after acquisition.
+- **Full Accountability** — Every action is logged with a timestamp and investigator ID.
+- **Methodology** — Follows the standard forensic process: Identification → Acquisition → Analysis → Reporting.
+- **Legal Compliance** — Chain of custody documentation ensures findings are court-admissible.
+
+---
+
+## 👩‍💻 Author
+
+**Pushti Vyas**
 - GitHub: [@Pushti-vyas154](https://github.com/Pushti-vyas154)
-
-## 📄 License
-This project is licensed under the MIT License.
